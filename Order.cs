@@ -60,9 +60,13 @@ namespace Digital_Shop_Software
             decimal value = Convert.ToDecimal(AddClientOrder.addClientOrder.o_val.Text);
             int lastOrder = Convert.ToInt32(AddClientOrder.addClientOrder.order_date.Value.ToShortDateString().Replace("/", ""));
 
-            orderService.AddCustomerOrder(orderQty, clientId, productId, value);
-            orderService.UpdateClientLastOrder(clientId, lastOrder);
-            orderService.UpdateProductQuantity(productId, AddClientOrder.addClientOrder.sold_qty);
+            orderService.CreateCustomerOrder(
+                orderQty,
+                clientId,
+                productId,
+                value,
+                lastOrder,
+                AddClientOrder.addClientOrder.sold_qty);
 
             MessageBox.Show("You've succesfully added a new Order into the client order list!");
 
@@ -167,16 +171,13 @@ namespace Digital_Shop_Software
             int productId = Convert.ToInt32(AddPurchaseOrder.addPurchaseOrder.p_code.Text);
             int tbdDate = Convert.ToInt32(AddPurchaseOrder.addPurchaseOrder.del_date.Value.ToShortDateString().Replace("/", ""));
 
-            orderService.AddPurchaseOrder(
+            orderService.CreatePurchaseOrder(
                 poNumber,
                 poDate,
                 qty,
                 poValue,
                 productId,
-                tbdDate);
-
-            orderService.UpdateProductStock(
-                productId,
+                tbdDate,
                 AddPurchaseOrder.addPurchaseOrder.new_stock,
                 1,
                 qty,

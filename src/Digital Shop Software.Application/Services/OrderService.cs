@@ -72,6 +72,41 @@ namespace Digital_Shop_Software.Services
             }
         }
 
+        public void CreateCustomerOrder(
+            int orderQty,
+            int clientId,
+            int productId,
+            decimal value,
+            int lastOrder,
+            int newProductQuantity)
+        {
+            try
+            {
+                orderRepository.CreateCustomerOrder(
+                    orderQty,
+                    clientId,
+                    productId,
+                    value,
+                    lastOrder,
+                    newProductQuantity);
+
+                logger.LogInformation(
+                    "Customer order created successfully for client {ClientId}, product {ProductId}",
+                    clientId,
+                    productId);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(
+                    ex,
+                    "Failed to create customer order for client {ClientId}, product {ProductId}",
+                    clientId,
+                    productId);
+
+                throw;
+            }
+        }
+
         public void UpdateClientLastOrder(int clientId, int lastOrder)
         {
             try
@@ -192,6 +227,49 @@ namespace Digital_Shop_Software.Services
                 logger.LogError(
                     ex, "Failed to update stock for product {ProductId}",
                     productId);
+                throw;
+            }
+        }
+
+        public void CreatePurchaseOrder(
+            int poNumber,
+            int poDate,
+            int qty,
+            decimal poValue,
+            int productId,
+            int tbdDate,
+            int newQuantity,
+            int onOrder,
+            int onOrderQty,
+            int deliveryDate)
+        {
+            try
+            {
+                orderRepository.CreatePurchaseOrder(
+                    poNumber,
+                    poDate,
+                    qty,
+                    poValue,
+                    productId,
+                    tbdDate,
+                    newQuantity,
+                    onOrder,
+                    onOrderQty,
+                    deliveryDate);
+
+                logger.LogInformation(
+                    "Purchase order {PONumber} created successfully for product {ProductId}",
+                    poNumber,
+                    productId);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(
+                    ex,
+                    "Failed to create purchase order {PONumber} for product {ProductId}",
+                    poNumber,
+                    productId);
+
                 throw;
             }
         }

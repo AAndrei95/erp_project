@@ -164,6 +164,82 @@ namespace Digital_Shop_Software.Data.Repositories
             command.ExecuteNonQuery();
         }
 
+        // Creates a customer order and updates the related customer and product
+        // within a single database transaction.
+        public void CreateCustomerOrder(
+            int orderQty,
+            int clientId,
+            int productId,
+            decimal value,
+            int lastOrder,
+            int newProductQuantity)
+        {
+            using SQLiteConnection connection = Database.CreateConnection();
+            connection.Open();
+
+            using SQLiteTransaction transaction = connection.BeginTransaction();
+
+            try
+            {
+                string insertOrderQuery =
+                    "INSERT INTO \"Client Orders\" " +
+                    "(OrderQty, fk_clientId, fk_productId, Value) " +
+                    "VALUES (@orderQty, @clientId, @productId, @value);";
+
+                using (SQLiteCommand orderCommand =
+                    new SQLiteCommand(insertOrderQuery, connection, transaction))
+                {
+                    orderCommand.Parameters.AddWithValue("@orderQty", orderQty);
+                    orderCommand.Parameters.AddWithValue("@clientId", clientId);
+                    orderCommand.Parameters.AddWithValue("@productId", productId);
+                    orderCommand.Parameters.AddWithValue("@value", value);
+
+                    orderCommand.ExecuteNonQuery();
+                }
+
+                string updateClientQuery =
+                    "UPDATE Client SET LastOrder = @lastOrder " +
+                    "WHERE ClientId = @clientId;";
+
+                using (SQLiteCommand clientCommand =
+                    new SQLiteCommand(updateClientQuery, connection, transaction))
+                {
+                    clientCommand.Parameters.AddWithValue("@lastOrder", lastOrder);
+                    clientCommand.Parameters.AddWithValue("@clientId", clientId);
+
+                    if (clientCommand.ExecuteNonQuery() != 1)
+                    {
+                        throw new InvalidOperationException(
+                            "The customer could not be found.");
+                    }
+                }
+
+                string updateProductQuery =
+                    "UPDATE Product SET Qty = @qty " +
+                    "WHERE ProductId = @productId;";
+
+                using (SQLiteCommand productCommand =
+                    new SQLiteCommand(updateProductQuery, connection, transaction))
+                {
+                    productCommand.Parameters.AddWithValue("@qty", newProductQuantity);
+                    productCommand.Parameters.AddWithValue("@productId", productId);
+
+                    if (productCommand.ExecuteNonQuery() != 1)
+                    {
+                        throw new InvalidOperationException(
+                            "The product could not be found.");
+                    }
+                }
+
+                transaction.Commit();
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
+        }
+
         // Modifies the details of an existing client order in the database.
         public void ModifyCustomerOrder(
             int orderId,
@@ -248,6 +324,78 @@ namespace Digital_Shop_Software.Data.Repositories
             command.Parameters.AddWithValue("@productId", productId);
 
             command.ExecuteNonQuery();
+        }
+
+        // Creates a purchase order and updates the related product stock
+        // within a single database transaction.
+        public void CreatePurchaseOrder(
+            int poNumber,
+            int poDate,
+            int qty,
+            decimal poValue,
+            int productId,
+            int tbdDate,
+            int newQuantity,
+            int onOrder,
+            int onOrderQty,
+            int deliveryDate)
+        {
+            using SQLiteConnection connection = Database.CreateConnection();
+            connection.Open();
+
+            using SQLiteTransaction transaction = connection.BeginTransaction();
+
+            try
+            {
+                string insertOrderQuery =
+                    "INSERT INTO \"Purchase Orders\" " +
+                    "(PONumber, PODate, Qty, POValue, fk_productId, TBDDate) " +
+                    "VALUES (@poNumber, @poDate, @qty, @poValue, @productId, @tbdDate);";
+
+                using (SQLiteCommand orderCommand =
+                    new SQLiteCommand(insertOrderQuery, connection, transaction))
+                {
+                    orderCommand.Parameters.AddWithValue("@poNumber", poNumber);
+                    orderCommand.Parameters.AddWithValue("@poDate", poDate);
+                    orderCommand.Parameters.AddWithValue("@qty", qty);
+                    orderCommand.Parameters.AddWithValue("@poValue", poValue);
+                    orderCommand.Parameters.AddWithValue("@productId", productId);
+                    orderCommand.Parameters.AddWithValue("@tbdDate", tbdDate);
+
+                    orderCommand.ExecuteNonQuery();
+                }
+
+                string updateProductQuery =
+                    "UPDATE Product SET " +
+                    "Qty = @newQuantity, " +
+                    "OnOrder = @onOrder, " +
+                    "OnOrderQty = @onOrderQty, " +
+                    "DeliveryDate = @deliveryDate " +
+                    "WHERE ProductId = @productId;";
+
+                using (SQLiteCommand productCommand =
+                    new SQLiteCommand(updateProductQuery, connection, transaction))
+                {
+                    productCommand.Parameters.AddWithValue("@newQuantity", newQuantity);
+                    productCommand.Parameters.AddWithValue("@onOrder", onOrder);
+                    productCommand.Parameters.AddWithValue("@onOrderQty", onOrderQty);
+                    productCommand.Parameters.AddWithValue("@deliveryDate", deliveryDate);
+                    productCommand.Parameters.AddWithValue("@productId", productId);
+
+                    if (productCommand.ExecuteNonQuery() != 1)
+                    {
+                        throw new InvalidOperationException(
+                            "The product could not be found.");
+                    }
+                }
+
+                transaction.Commit();
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
         }
 
         // Generates the last next PO number.

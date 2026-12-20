@@ -1,4 +1,3 @@
-
 using Digital_Shop_Software.Data.Repositories;
 using Xunit;
 
@@ -931,6 +930,238 @@ namespace Digital_Shop_Software.Tests
                 Assert.Equal(1, Convert.ToInt32(reader["OnOrder"]));
                 Assert.Equal(15, Convert.ToInt32(reader["OnOrderQty"]));
                 Assert.Equal(20270115, Convert.ToInt32(reader["DeliveryDate"]));
+            }
+            finally
+            {
+                TestDatabase.Cleanup();
+            }
+        }
+
+        [Fact]
+        public void CreateCustomerOrder_ShouldUpdateOrderCustomerAndProduct()
+        {
+            TestDatabase.Initialize();
+
+            try
+            {
+                OrderRepository orderRepository = new OrderRepository();
+
+                int clientId;
+                int productId;
+
+                using (var connection = Digital_Shop_Software.Data.Database.CreateConnection())
+                {
+                    connection.Open();
+
+                    using var command = new System.Data.SQLite.SQLiteCommand(
+                        """
+                        INSERT INTO Client (LastOrder) VALUES (0);
+                        INSERT INTO Product (Qty) VALUES (20);
+                        SELECT last_insert_rowid();
+                        """,
+                        connection);
+
+                    // Insert the customer and product separately to obtain their IDs.
+                    command.CommandText = "INSERT INTO Client (LastOrder) VALUES (0);";
+                    command.ExecuteNonQuery();
+
+                    command.CommandText = "SELECT last_insert_rowid();";
+                    clientId = Convert.ToInt32(command.ExecuteScalar());
+
+                    command.CommandText = "INSERT INTO Product (Qty) VALUES (20);";
+                    command.ExecuteNonQuery();
+
+                    command.CommandText = "SELECT last_insert_rowid();";
+                    productId = Convert.ToInt32(command.ExecuteScalar());
+                }
+
+                orderRepository.CreateCustomerOrder(
+                    5, clientId, productId, 75.00m, 20261220, 15);
+
+                using var verifyConnection = Digital_Shop_Software.Data.Database.CreateConnection();
+                verifyConnection.Open();
+
+                using var orderCommand = new System.Data.SQLite.SQLiteCommand(
+                    "SELECT COUNT(*) FROM \"Client Orders\";",
+                    verifyConnection);
+
+                using var clientCommand = new System.Data.SQLite.SQLiteCommand(
+                    "SELECT LastOrder FROM Client WHERE ClientId = @id;",
+                    verifyConnection);
+
+                clientCommand.Parameters.AddWithValue("@id", clientId);
+
+                using var productCommand = new System.Data.SQLite.SQLiteCommand(
+                    "SELECT Qty FROM Product WHERE ProductId = @id;",
+                    verifyConnection);
+
+                productCommand.Parameters.AddWithValue("@id", productId);
+
+                Assert.Equal(1, Convert.ToInt32(orderCommand.ExecuteScalar()));
+                Assert.Equal(20261220, Convert.ToInt32(clientCommand.ExecuteScalar()));
+                Assert.Equal(15, Convert.ToInt32(productCommand.ExecuteScalar()));
+            }
+            finally
+            {
+                TestDatabase.Cleanup();
+            }
+        }
+
+        [Fact]
+        public void CreateCustomerOrder_ShouldRollbackWhenProductDoesNotExist()
+        {
+            TestDatabase.Initialize();
+
+            try
+            {
+                OrderRepository orderRepository = new OrderRepository();
+
+                int clientId;
+
+                using (var connection = Digital_Shop_Software.Data.Database.CreateConnection())
+                {
+                    connection.Open();
+
+                    using var command = new System.Data.SQLite.SQLiteCommand(
+                        "INSERT INTO Client (LastOrder) VALUES (0);",
+                        connection);
+
+                    command.ExecuteNonQuery();
+
+                    using var idCommand = new System.Data.SQLite.SQLiteCommand(
+                        "SELECT last_insert_rowid();",
+                        connection);
+
+                    clientId = Convert.ToInt32(idCommand.ExecuteScalar());
+                }
+
+                Assert.Throws<InvalidOperationException>(() =>
+                    orderRepository.CreateCustomerOrder(
+                        5, clientId, 9999, 75.00m, 20261220, 15));
+
+                using var verifyConnection = Digital_Shop_Software.Data.Database.CreateConnection();
+                verifyConnection.Open();
+
+                using var orderCommand = new System.Data.SQLite.SQLiteCommand(
+                    "SELECT COUNT(*) FROM \"Client Orders\";",
+                    verifyConnection);
+
+                using var clientCommand = new System.Data.SQLite.SQLiteCommand(
+                    "SELECT LastOrder FROM Client WHERE ClientId = @id;",
+                    verifyConnection);
+
+                clientCommand.Parameters.AddWithValue("@id", clientId);
+
+                Assert.Equal(0, Convert.ToInt32(orderCommand.ExecuteScalar()));
+                Assert.Equal(0, Convert.ToInt32(clientCommand.ExecuteScalar()));
+            }
+            finally
+            {
+                TestDatabase.Cleanup();
+            }
+        }
+
+        [Fact]
+        public void CreatePurchaseOrder_ShouldUpdatePurchaseOrderAndProduct()
+        {
+            TestDatabase.Initialize();
+
+            try
+            {
+                OrderRepository orderRepository = new OrderRepository();
+                int productId;
+
+                using (var connection = Digital_Shop_Software.Data.Database.CreateConnection())
+                {
+                    connection.Open();
+
+                    using var command = new System.Data.SQLite.SQLiteCommand(
+                        "INSERT INTO Product (Qty) VALUES (20);",
+                        connection);
+
+                    command.ExecuteNonQuery();
+
+                    using var idCommand = new System.Data.SQLite.SQLiteCommand(
+                        "SELECT last_insert_rowid();",
+                        connection);
+
+                    productId = Convert.ToInt32(idCommand.ExecuteScalar());
+                }
+
+                orderRepository.CreatePurchaseOrder(
+                    1001,
+                    20261220,
+                    10,
+                    100.00m,
+                    productId,
+                    20270110,
+                    30,
+                    1,
+                    15,
+                    20270110);
+
+                using var verifyConnection = Digital_Shop_Software.Data.Database.CreateConnection();
+                verifyConnection.Open();
+
+                using var orderCommand = new System.Data.SQLite.SQLiteCommand(
+                    "SELECT COUNT(*) FROM \"Purchase Orders\" WHERE PONumber = 1001;",
+                    verifyConnection);
+
+                using var productCommand = new System.Data.SQLite.SQLiteCommand(
+                    """
+                    SELECT Qty, OnOrder, OnOrderQty, DeliveryDate
+                    FROM Product
+                    WHERE ProductId = @productId;
+                    """,
+                    verifyConnection);
+
+                productCommand.Parameters.AddWithValue("@productId", productId);
+
+                using var reader = productCommand.ExecuteReader();
+
+                Assert.Equal(1, Convert.ToInt32(orderCommand.ExecuteScalar()));
+                Assert.True(reader.Read());
+                Assert.Equal(30, Convert.ToInt32(reader["Qty"]));
+                Assert.Equal(1, Convert.ToInt32(reader["OnOrder"]));
+                Assert.Equal(15, Convert.ToInt32(reader["OnOrderQty"]));
+                Assert.Equal(20270110, Convert.ToInt32(reader["DeliveryDate"]));
+            }
+            finally
+            {
+                TestDatabase.Cleanup();
+            }
+        }
+
+        [Fact]
+        public void CreatePurchaseOrder_ShouldRollbackWhenProductDoesNotExist()
+        {
+            TestDatabase.Initialize();
+
+            try
+            {
+                OrderRepository orderRepository = new OrderRepository();
+
+                Assert.Throws<InvalidOperationException>(() =>
+                    orderRepository.CreatePurchaseOrder(
+                        1001,
+                        20261220,
+                        10,
+                        100.00m,
+                        9999,
+                        20270110,
+                        30,
+                        1,
+                        15,
+                        20270110));
+
+                using var connection = Digital_Shop_Software.Data.Database.CreateConnection();
+                connection.Open();
+
+                using var command = new System.Data.SQLite.SQLiteCommand(
+                    "SELECT COUNT(*) FROM \"Purchase Orders\";",
+                    connection);
+
+                Assert.Equal(0, Convert.ToInt32(command.ExecuteScalar()));
             }
             finally
             {
