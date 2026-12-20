@@ -351,7 +351,6 @@
             label1.AutoSize = true;
             label1.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
             label1.ForeColor = Color.FromArgb(0, 60, 70);
-            label1.Image = Properties.Resources.icons8_arrow_16;
             label1.ImageAlign = ContentAlignment.BottomLeft;
             label1.Location = new Point(195, 17);
             label1.Name = "label1";

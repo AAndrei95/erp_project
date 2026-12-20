@@ -2,7 +2,7 @@ using Digital_Shop_Software.Data.Repositories;
 
 namespace Digital_Shop_Software.Services
 {
-    internal class SupplierService
+    public class SupplierService
     {
         private readonly SupplierRepository supplierRepository;
 

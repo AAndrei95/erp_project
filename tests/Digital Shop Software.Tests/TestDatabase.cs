@@ -91,6 +91,36 @@ namespace Digital_Shop_Software.Tests
                 connection);
 
             productCommand.ExecuteNonQuery();
+
+            using SQLiteCommand clientOrdersCommand = new SQLiteCommand(
+                """
+                CREATE TABLE "Client Orders" (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    fk_ClientId INTEGER,
+                    fk_ProductId INTEGER,
+                    OrderQty INTEGER,
+                    Value NUMERIC
+                );
+                """,
+                connection);
+
+            clientOrdersCommand.ExecuteNonQuery();
+
+            using SQLiteCommand purchaseOrdersCommand = new SQLiteCommand(
+                """
+                CREATE TABLE "Purchase Orders" (
+                    POId INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    PONumber INTEGER,
+                    PODate INTEGER,
+                    Qty INTEGER,
+                    POValue NUMERIC,
+                    fk_ProductId INTEGER,
+                    TBDDate INTEGER
+                );
+                """,
+                connection);
+
+            purchaseOrdersCommand.ExecuteNonQuery();
         }
 
         public static void Cleanup()

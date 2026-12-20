@@ -2,7 +2,7 @@ using Digital_Shop_Software.Data.Repositories;
 
 namespace Digital_Shop_Software.Services
 {
-    internal class OrderService
+    public class OrderService
     {
         private readonly OrderRepository orderRepository;
 

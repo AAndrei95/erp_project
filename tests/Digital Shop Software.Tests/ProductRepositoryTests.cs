@@ -435,5 +435,280 @@ namespace Digital_Shop_Software.Tests
                 TestDatabase.Cleanup();
             }
         }
+
+        [Fact]
+        public void GetSalesReport_ShouldCalculateSalesAndProfitCorrectly()
+        {
+            TestDatabase.Initialize();
+
+            try
+            {
+                UserRepository userRepository = new UserRepository();
+                ProductRepository productRepository = new ProductRepository();
+
+                userRepository.AddUser(
+                    "Admin",
+                    "testuser",
+                    "TestPasswordHash",
+                    "20000101",
+                    "M",
+                    "test@example.com",
+                    "01234567890",
+                    "What is your favourite colour?",
+                    "Blue");
+
+                int userId = userRepository.GetUserId("testuser");
+
+                int supplierId;
+
+                using (var connection = Digital_Shop_Software.Data.Database.CreateConnection())
+                {
+                    connection.Open();
+
+                    using var command = new System.Data.SQLite.SQLiteCommand(
+                        "INSERT INTO Supplier (SupplierName) VALUES ('Test Supplier');",
+                        connection);
+
+                    command.ExecuteNonQuery();
+
+                    using var idCommand = new System.Data.SQLite.SQLiteCommand(
+                        "SELECT SupplierId FROM Supplier WHERE SupplierName = 'Test Supplier';",
+                        connection);
+
+                    supplierId = Convert.ToInt32(idCommand.ExecuteScalar());
+                }
+
+                productRepository.AddProduct(
+                    "Test Product",
+                    "Test Category",
+                    "Test Description",
+                    10.00m,
+                    15.00m,
+                    20,
+                    0,
+                    0,
+                    20260921,
+                    supplierId,
+                    userId);
+
+                int productId = productRepository.GetProductIds()[0];
+
+                using (var connection = Digital_Shop_Software.Data.Database.CreateConnection())
+                {
+                    connection.Open();
+
+                    using var command = new System.Data.SQLite.SQLiteCommand(
+                        """
+                        INSERT INTO "Client Orders"
+                            (fk_ProductId, OrderQty, Value)
+                        VALUES
+                            (@productId, 5, 75.00);
+                        """,
+                        connection);
+
+                    command.Parameters.AddWithValue("@productId", productId);
+                    command.ExecuteNonQuery();
+                }
+
+                List<Dictionary<string, object>> report =
+                    productRepository.GetSalesReport();
+
+                Assert.Single(report);
+
+                Assert.Equal("Test Product", report[0]["Name"].ToString());
+                Assert.Equal(5, Convert.ToInt32(report[0]["Total Orders"]));
+                Assert.Equal(50.0, Convert.ToDouble(report[0]["Net Cost"]));
+                Assert.Equal(75.0, Convert.ToDouble(report[0]["Sale"]));
+                Assert.Equal(25.0, Convert.ToDouble(report[0]["Profit"]));
+            }
+            finally
+            {
+                TestDatabase.Cleanup();
+            }
+        }
+
+        [Fact]
+        public void GetTopProductsReport_ShouldReturnProductsOrderedBySalePrice()
+        {
+            TestDatabase.Initialize();
+
+            try
+            {
+                UserRepository userRepository = new UserRepository();
+                ProductRepository productRepository = new ProductRepository();
+
+                userRepository.AddUser(
+                    "Admin",
+                    "testuser",
+                    "TestPasswordHash",
+                    "20000101",
+                    "M",
+                    "test@example.com",
+                    "01234567890",
+                    "What is your favourite colour?",
+                    "Blue");
+
+                int userId = userRepository.GetUserId("testuser");
+
+                int supplierId;
+
+                using (var connection = Digital_Shop_Software.Data.Database.CreateConnection())
+                {
+                    connection.Open();
+
+                    using var command = new System.Data.SQLite.SQLiteCommand(
+                        "INSERT INTO Supplier (SupplierName) VALUES ('Test Supplier');",
+                        connection);
+
+                    command.ExecuteNonQuery();
+
+                    using var idCommand = new System.Data.SQLite.SQLiteCommand(
+                        "SELECT SupplierId FROM Supplier WHERE SupplierName = 'Test Supplier';",
+                        connection);
+
+                    supplierId = Convert.ToInt32(idCommand.ExecuteScalar());
+                }
+
+                // Add three products with different sale prices.
+                productRepository.AddProduct(
+                    "Budget Product", "Category", "Description",
+                    5.00m, 10.00m, 20, 0, 0, 20260921, supplierId, userId);
+
+                productRepository.AddProduct(
+                    "Midrange Product", "Category", "Description",
+                    10.00m, 20.00m, 20, 0, 0, 20260921, supplierId, userId);
+
+                productRepository.AddProduct(
+                    "Premium Product", "Category", "Description",
+                    15.00m, 30.00m, 20, 0, 0, 20260921, supplierId, userId);
+
+                List<int> productIds = productRepository.GetProductIds();
+
+                // Give each product at least one order.
+                using (var connection = Digital_Shop_Software.Data.Database.CreateConnection())
+                {
+                    connection.Open();
+
+                    foreach (int productId in productIds)
+                    {
+                        using var command = new System.Data.SQLite.SQLiteCommand(
+                            """
+                            INSERT INTO "Client Orders"
+                                (fk_ProductId, OrderQty, Value)
+                            VALUES
+                                (@productId, 2, 0);
+                            """,
+                            connection);
+
+                        command.Parameters.AddWithValue("@productId", productId);
+                        command.ExecuteNonQuery();
+                    }
+                }
+
+                List<Dictionary<string, object>> report =
+                    productRepository.GetTopProductsReport();
+
+                Assert.Equal(3, report.Count);
+
+                Assert.Equal("Premium Product", report[0]["Name"].ToString());
+                Assert.Equal("Midrange Product", report[1]["Name"].ToString());
+                Assert.Equal("Budget Product", report[2]["Name"].ToString());
+            }
+            finally
+            {
+                TestDatabase.Cleanup();
+            }
+        }
+
+        [Fact]
+        public void GetBottomProductsReport_ShouldReturnProductsOrderedBySalePrice()
+        {
+            TestDatabase.Initialize();
+
+            try
+            {
+                UserRepository userRepository = new UserRepository();
+                ProductRepository productRepository = new ProductRepository();
+
+                userRepository.AddUser(
+                    "Admin",
+                    "testuser",
+                    "TestPasswordHash",
+                    "20000101",
+                    "M",
+                    "test@example.com",
+                    "01234567890",
+                    "What is your favourite colour?",
+                    "Blue");
+
+                int userId = userRepository.GetUserId("testuser");
+
+                int supplierId;
+
+                using (var connection = Digital_Shop_Software.Data.Database.CreateConnection())
+                {
+                    connection.Open();
+
+                    using var command = new System.Data.SQLite.SQLiteCommand(
+                        "INSERT INTO Supplier (SupplierName) VALUES ('Test Supplier');",
+                        connection);
+
+                    command.ExecuteNonQuery();
+
+                    using var idCommand = new System.Data.SQLite.SQLiteCommand(
+                        "SELECT SupplierId FROM Supplier WHERE SupplierName = 'Test Supplier';",
+                        connection);
+
+                    supplierId = Convert.ToInt32(idCommand.ExecuteScalar());
+                }
+
+                productRepository.AddProduct(
+                    "Budget Product", "Category", "Description",
+                    5.00m, 10.00m, 20, 0, 0, 20260921, supplierId, userId);
+
+                productRepository.AddProduct(
+                    "Midrange Product", "Category", "Description",
+                    10.00m, 20.00m, 20, 0, 0, 20260921, supplierId, userId);
+
+                productRepository.AddProduct(
+                    "Premium Product", "Category", "Description",
+                    15.00m, 30.00m, 20, 0, 0, 20260921, supplierId, userId);
+
+                List<int> productIds = productRepository.GetProductIds();
+
+                using (var connection = Digital_Shop_Software.Data.Database.CreateConnection())
+                {
+                    connection.Open();
+
+                    foreach (int productId in productIds)
+                    {
+                        using var command = new System.Data.SQLite.SQLiteCommand(
+                            """
+                            INSERT INTO "Client Orders"
+                                (fk_ProductId, OrderQty, Value)
+                            VALUES
+                                (@productId, 2, 0);
+                            """,
+                            connection);
+
+                        command.Parameters.AddWithValue("@productId", productId);
+                        command.ExecuteNonQuery();
+                    }
+                }
+
+                List<Dictionary<string, object>> report =
+                    productRepository.GetBottomProductsReport();
+
+                Assert.Equal(3, report.Count);
+
+                Assert.Equal("Budget Product", report[0]["Name"].ToString());
+                Assert.Equal("Midrange Product", report[1]["Name"].ToString());
+                Assert.Equal("Premium Product", report[2]["Name"].ToString());
+            }
+            finally
+            {
+                TestDatabase.Cleanup();
+            }
+        }
     }
 }

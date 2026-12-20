@@ -9,7 +9,7 @@ namespace Digital_Shop_Software
         static void Main(string[] args)
         {
             ApplicationConfiguration.Initialize();
-            Application.Run(new Login());
+            System.Windows.Forms.Application.Run(new Login());
         }
     }
 }

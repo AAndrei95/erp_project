@@ -368,7 +368,6 @@
             // 
             resources.ApplyResources(label1, "label1");
             label1.ForeColor = Color.FromArgb(0, 60, 70);
-            label1.Image = Properties.Resources.icons8_arrow_16;
             label1.Name = "label1";
             // 
             // Reports

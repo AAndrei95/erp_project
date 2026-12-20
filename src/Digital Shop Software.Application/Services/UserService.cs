@@ -2,7 +2,7 @@ using Digital_Shop_Software.Data.Repositories;
 
 namespace Digital_Shop_Software.Services
 {
-    internal class UserService
+    public class UserService
     {
         private readonly UserRepository userRepository;
 
