@@ -1,4 +1,5 @@
 ﻿using Digital_Shop_Software.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Digital_Shop_Software
 {
@@ -17,8 +18,8 @@ namespace Digital_Shop_Software
 
         private void AddClientOrder_Load(object sender, EventArgs e)
         {
-            ProductService productService = new ProductService();
-            CustomerService customerService = new CustomerService();
+            ProductService productService = Program.ServiceProvider.GetRequiredService<ProductService>();
+            CustomerService customerService = Program.ServiceProvider.GetRequiredService<CustomerService>();
 
             List<int> productIds = productService.GetProductIds();
             List<int> clientIds = customerService.GetClientIds();
@@ -62,7 +63,7 @@ namespace Digital_Shop_Software
 
         private void p_code_SelectedValueChanged(object sender, EventArgs e)
         {
-            ProductService productService = new ProductService();
+            ProductService productService = Program.ServiceProvider.GetRequiredService<ProductService>();
 
             int productId = Convert.ToInt32(p_code.Text);
 

@@ -1,4 +1,5 @@
 ﻿using Digital_Shop_Software.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Digital_Shop_Software
 {
@@ -8,7 +9,7 @@ namespace Digital_Shop_Software
         // Method that loads datagrid
         public void LoadCustomers()
         {
-            CustomerService customerService = new CustomerService();
+            CustomerService customerService = Program.ServiceProvider.GetRequiredService<CustomerService>();
 
             List<Dictionary<string, object>> customers = customerService.GetCustomers();
 
@@ -30,7 +31,7 @@ namespace Digital_Shop_Software
         // Method that adds customers in the database and refreshes datagrid
         public void AddCustomers()
         {
-            CustomerService customerService = new CustomerService();
+            CustomerService customerService = Program.ServiceProvider.GetRequiredService<CustomerService>();
 
             int registered = Convert.ToInt32(AddCustomer.addCustomer.reg.Text);
             int orderDate = order_date;
@@ -106,7 +107,7 @@ namespace Digital_Shop_Software
         // Methods that removes rows from the datagrid along with rows from the database
         public void RemoveCustomer()
         {
-            CustomerService customerService = new CustomerService();
+            CustomerService customerService = Program.ServiceProvider.GetRequiredService<CustomerService>();
 
             // If minimum a row is selected
             if (Customers.customers.CustomerDataGrid.SelectedRows.Count > 0)
@@ -137,7 +138,7 @@ namespace Digital_Shop_Software
         // Method that allows modifying the datagrid along with the database
         public void ModifyCustomer()
         {
-            CustomerService customerService = new CustomerService();
+            CustomerService customerService = Program.ServiceProvider.GetRequiredService<CustomerService>();
 
             Customers.customers.CustomerDataGrid.EndEdit();
 

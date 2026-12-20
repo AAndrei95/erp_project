@@ -1,4 +1,5 @@
 ﻿using Digital_Shop_Software.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Digital_Shop_Software
 {
@@ -14,7 +15,7 @@ namespace Digital_Shop_Software
         int del_date;
         public void LoadStock()
         {
-            ProductService productService = new ProductService();
+            ProductService productService = Program.ServiceProvider.GetRequiredService<ProductService>();
 
             List<Dictionary<string, object>> products = productService.GetProducts();
 
@@ -42,7 +43,7 @@ namespace Digital_Shop_Software
         // Method that adds products into the database and refreshes grid view
         public void AddProducts()
         {
-            ProductService productService = new ProductService();
+            ProductService productService = Program.ServiceProvider.GetRequiredService<ProductService>();
 
             productService.AddProduct(
                 AddStock.addStock.p_name.Text,
@@ -184,7 +185,7 @@ namespace Digital_Shop_Software
         // Method that removes products from the griview and database
         public void RemoveProduct()
         {
-            ProductService productService = new ProductService();
+            ProductService productService = Program.ServiceProvider.GetRequiredService<ProductService>();
 
             if (Stock.stock.StockDataGrid.SelectedRows.Count > 0)
             {
@@ -211,7 +212,7 @@ namespace Digital_Shop_Software
         // Method that alows modifying the grid view cells along with database rows
         public void ModifyStock()
         {
-            ProductService productService = new ProductService();
+            ProductService productService = Program.ServiceProvider.GetRequiredService<ProductService>();
 
             Stock.stock.StockDataGrid.EndEdit();
 

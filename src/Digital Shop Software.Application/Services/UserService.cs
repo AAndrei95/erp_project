@@ -1,49 +1,121 @@
 using Digital_Shop_Software.Data.Repositories;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Digital_Shop_Software.Services
 {
     public class UserService
     {
         private readonly UserRepository userRepository;
+        private readonly ILogger<UserService> logger;
 
         public UserService()
+            : this(
+                new UserRepository(),
+                NullLogger<UserService>.Instance)
         {
-            userRepository = new UserRepository();
         }
 
+        internal UserService(
+            UserRepository userRepository,
+            ILogger<UserService> logger)
+        {
+            this.userRepository = userRepository;
+            this.logger = logger;
+        }
         public (string Username, string Password)? GetUserByUsername(string username)
         {
-            return userRepository.GetUserByUsername(username);
+            try
+            {
+                return userRepository.GetUserByUsername(username);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to retrieve user account");
+                throw;
+            }
         }
 
         public int GetUserId(string username)
         {
-            return userRepository.GetUserId(username);
+            try
+            {
+                return userRepository.GetUserId(username);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to retrieve user ID");
+                throw;
+            }
         }
 
         public void UpdatePassword(string username, string passwordHash)
         {
-            userRepository.UpdatePassword(username, passwordHash);
+            try
+            {
+                userRepository.UpdatePassword(username, passwordHash);
+
+                logger.LogInformation(
+                    "Password updated successfully for user {Username}",
+                    username);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to update password");
+                throw;
+            }
         }
 
         public string? GetSecurityQuestionAnswer(string username)
         {
-            return userRepository.GetSecurityQuestionAnswer(username);
+            try
+            {
+                return userRepository.GetSecurityQuestionAnswer(username);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to retrieve security question answer");
+                throw;
+            }
         }
 
         public string? GetSecurityQuestion(string username)
         {
-            return userRepository.GetSecurityQuestion(username);
+            try
+            {
+                return userRepository.GetSecurityQuestion(username);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to retrieve security question");
+                throw;
+            }
         }
 
         public string? GetPosition(string username)
         {
-            return userRepository.GetPosition(username);
+            try
+            {
+                return userRepository.GetPosition(username);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to retrieve user position");
+                throw;
+            }
         }
 
         public List<Dictionary<string, object>> GetUsers()
         {
-            return userRepository.GetUsers();
+            try
+            {
+                return userRepository.GetUsers();
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to retrieve users");
+                throw;
+            }
         }
 
         public void AddUser(
@@ -57,21 +129,48 @@ namespace Digital_Shop_Software.Services
             string securityQuestion,
             string securityAnswer)
         {
-            userRepository.AddUser(
-                position,
-                username,
-                passwordHash,
-                dob,
-                sex,
-                email,
-                phoneNumber,
-                securityQuestion,
-                securityAnswer);
+            try
+            {
+                userRepository.AddUser(
+                    position,
+                    username,
+                    passwordHash,
+                    dob,
+                    sex,
+                    email,
+                    phoneNumber,
+                    securityQuestion,
+                    securityAnswer);
+
+                logger.LogInformation(
+                    "User {Username} added successfully",
+                    username);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to add user");
+                throw;
+            }
         }
 
         public void RemoveUser(int userId)
         {
-            userRepository.RemoveUser(userId);
+            try
+            {
+                userRepository.RemoveUser(userId);
+
+                logger.LogInformation(
+                    "User with ID {UserId} removed successfully",
+                    userId);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(
+                    ex,
+                    "Failed to remove user with ID {UserId}",
+                    userId);
+                throw;
+            }
         }
 
         public void ModifyUser(
@@ -86,17 +185,32 @@ namespace Digital_Shop_Software.Services
             string securityQuestion,
             string securityAnswer)
         {
-            userRepository.ModifyUser(
-                userId,
-                position,
-                username,
-                passwordHash,
-                dob,
-                sex,
-                email,
-                phoneNumber,
-                securityQuestion,
-                securityAnswer);
+            try
+            {
+                userRepository.ModifyUser(
+                    userId,
+                    position,
+                    username,
+                    passwordHash,
+                    dob,
+                    sex,
+                    email,
+                    phoneNumber,
+                    securityQuestion,
+                    securityAnswer);
+
+                logger.LogInformation(
+                    "User with ID {UserId} modified successfully",
+                    userId);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(
+                    ex,
+                    "Failed to modify user with ID {UserId}",
+                    userId);
+                throw;
+            }
         }
     }
 }

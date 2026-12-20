@@ -1,4 +1,5 @@
 ﻿using Digital_Shop_Software.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Digital_Shop_Software
 {
@@ -12,7 +13,7 @@ namespace Digital_Shop_Software
         }
         private void AddStock_Load(object sender, EventArgs e)
         {
-            SupplierService supplierService = new SupplierService();
+            SupplierService supplierService = Program.ServiceProvider.GetRequiredService<SupplierService>();
 
             List<string> supplierNames = supplierService.GetSupplierNames();
                

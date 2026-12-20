@@ -1,4 +1,5 @@
 ﻿using Digital_Shop_Software.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Digital_Shop_Software
 {
@@ -15,7 +16,7 @@ namespace Digital_Shop_Software
 
         private void AddPurchaseOrder_Load(object sender, EventArgs e)
         {
-            ProductService productService = new ProductService();
+            ProductService productService = Program.ServiceProvider.GetRequiredService<ProductService>();
 
             po_date.MinDate = DateTime.Now;
             del_date.MinDate = po_date.Value;
@@ -40,7 +41,7 @@ namespace Digital_Shop_Software
 
         private void p_code_SelectedValueChanged(object sender, EventArgs e)
         {
-            ProductService productService = new ProductService();
+            ProductService productService = Program.ServiceProvider.GetRequiredService<ProductService>();
 
             int productId = Convert.ToInt32(p_code.Text);
 

@@ -1,4 +1,5 @@
 ﻿using Digital_Shop_Software.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Digital_Shop_Software
 {
@@ -6,7 +7,7 @@ namespace Digital_Shop_Software
     {
         public void LoadSalesReport()
         {
-            ProductService productService = new ProductService();
+            ProductService productService = Program.ServiceProvider.GetRequiredService<ProductService>();
 
             List<Dictionary<string, object>> report = productService.GetSalesReport();
 
@@ -27,7 +28,7 @@ namespace Digital_Shop_Software
 
         public void LoadTopReport()
         {
-            ProductService productService = new ProductService();
+            ProductService productService = Program.ServiceProvider.GetRequiredService<ProductService>();
 
             List<Dictionary<string, object>> report = productService.GetTopProductsReport();
 
@@ -49,7 +50,7 @@ namespace Digital_Shop_Software
         // Method that loads bottom 10 products into grid view
         public void LoadButtomReport()
         {
-            ProductService productService = new ProductService();
+            ProductService productService = Program.ServiceProvider.GetRequiredService<ProductService>();
 
             List<Dictionary<string, object>> report = productService.GetBottomProductsReport();
 

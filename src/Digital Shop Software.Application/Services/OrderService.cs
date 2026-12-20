@@ -1,24 +1,51 @@
 using Digital_Shop_Software.Data.Repositories;
+using Microsoft.Extensions.Logging;
 
 namespace Digital_Shop_Software.Services
 {
     public class OrderService
     {
         private readonly OrderRepository orderRepository;
+        private readonly ILogger<OrderService> logger;
 
-        public OrderService()
+        public OrderService() : this(
+            new OrderRepository(),
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<OrderService>.Instance)
         {
-            orderRepository = new OrderRepository();
+        }
+
+        internal OrderService(
+            OrderRepository orderRepository,
+            ILogger<OrderService> logger)
+        {
+            this.orderRepository = orderRepository;
+            this.logger = logger;
         }
 
         public List<Dictionary<string, object>> GetClientOrders()
         {
-            return orderRepository.GetClientOrders();
+            try
+            {
+                return orderRepository.GetClientOrders();
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to retrieve customer orders");
+                throw;
+            }
         }
 
         public List<Dictionary<string, object>> GetPurchaseOrders()
         {
-            return orderRepository.GetPurchaseOrders();
+            try
+            {
+                return orderRepository.GetPurchaseOrders();
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to retrieve purchase orders");
+                throw;
+            }
         }
 
         public void AddCustomerOrder(
@@ -27,34 +54,76 @@ namespace Digital_Shop_Software.Services
             int productId,
             decimal value)
         {
-            orderRepository.AddCustomerOrder(
-                orderQty,
-                clientId,
-                productId,
-                value);
+            try
+            {
+                orderRepository.AddCustomerOrder(
+                    orderQty, clientId, productId, value);
+
+                logger.LogInformation(
+                    "Customer order added successfully for client {ClientId}, product {ProductId}",
+                    clientId, productId);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(
+                    ex, "Failed to add customer order for client {ClientId}",
+                    clientId);
+                throw;
+            }
         }
 
-        public void UpdateClientLastOrder(
-            int clientId,
-            int lastOrder)
+        public void UpdateClientLastOrder(int clientId, int lastOrder)
         {
-            orderRepository.UpdateClientLastOrder(
-                clientId,
-                lastOrder);
+            try
+            {
+                orderRepository.UpdateClientLastOrder(clientId, lastOrder);
+
+                logger.LogInformation(
+                    "Last order date updated for client {ClientId}", clientId);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(
+                    ex, "Failed to update last order date for client {ClientId}",
+                    clientId);
+                throw;
+            }
         }
 
-        public void UpdateProductQuantity(
-            int productId,
-            int quantity)
+        public void UpdateProductQuantity(int productId, int quantity)
         {
-            orderRepository.UpdateProductQuantity(
-                productId,
-                quantity);
+            try
+            {
+                orderRepository.UpdateProductQuantity(productId, quantity);
+
+                logger.LogInformation(
+                    "Product {ProductId} quantity updated to {Quantity}",
+                    productId, quantity);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(
+                    ex, "Failed to update quantity for product {ProductId}",
+                    productId);
+                throw;
+            }
         }
 
         public void RemoveCustomerOrder(int orderId)
         {
-            orderRepository.RemoveCustomerOrder(orderId);
+            try
+            {
+                orderRepository.RemoveCustomerOrder(orderId);
+
+                logger.LogInformation(
+                    "Customer order {OrderId} removed successfully", orderId);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(
+                    ex, "Failed to remove customer order {OrderId}", orderId);
+                throw;
+            }
         }
 
         public void ModifyCustomerOrder(
@@ -63,11 +132,20 @@ namespace Digital_Shop_Software.Services
             int clientId,
             decimal value)
         {
-            orderRepository.ModifyCustomerOrder(
-                orderId,
-                orderQty,
-                clientId,
-                value);
+            try
+            {
+                orderRepository.ModifyCustomerOrder(
+                    orderId, orderQty, clientId, value);
+
+                logger.LogInformation(
+                    "Customer order {OrderId} modified successfully", orderId);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(
+                    ex, "Failed to modify customer order {OrderId}", orderId);
+                throw;
+            }
         }
 
         public void AddPurchaseOrder(
@@ -78,13 +156,20 @@ namespace Digital_Shop_Software.Services
             int productId,
             int tbdDate)
         {
-            orderRepository.AddPurchaseOrder(
-                poNumber,
-                poDate,
-                qty,
-                poValue,
-                productId,
-                tbdDate);
+            try
+            {
+                orderRepository.AddPurchaseOrder(
+                    poNumber, poDate, qty, poValue, productId, tbdDate);
+
+                logger.LogInformation(
+                    "Purchase order {PONumber} added successfully", poNumber);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(
+                    ex, "Failed to add purchase order {PONumber}", poNumber);
+                throw;
+            }
         }
 
         public void UpdateProductStock(
@@ -94,22 +179,51 @@ namespace Digital_Shop_Software.Services
             int onOrderQty,
             int deliveryDate)
         {
-            orderRepository.UpdateProductStock(
-                productId,
-                quantity,
-                onOrder,
-                onOrderQty,
-                deliveryDate);
+            try
+            {
+                orderRepository.UpdateProductStock(
+                    productId, quantity, onOrder, onOrderQty, deliveryDate);
+
+                logger.LogInformation(
+                    "Stock updated for product {ProductId}", productId);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(
+                    ex, "Failed to update stock for product {ProductId}",
+                    productId);
+                throw;
+            }
         }
 
         public int GetNextPONumber()
         {
-            return orderRepository.GetNextPONumber();
+            try
+            {
+                return orderRepository.GetNextPONumber();
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to retrieve next purchase order number");
+                throw;
+            }
         }
 
         public void RemovePurchaseOrder(int poId)
         {
-            orderRepository.RemovePurchaseOrder(poId);
+            try
+            {
+                orderRepository.RemovePurchaseOrder(poId);
+
+                logger.LogInformation(
+                    "Purchase order {POId} removed successfully", poId);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(
+                    ex, "Failed to remove purchase order {POId}", poId);
+                throw;
+            }
         }
 
         public void ModifyPurchaseOrder(
@@ -119,12 +233,20 @@ namespace Digital_Shop_Software.Services
             decimal poValue,
             int tbdDate)
         {
-            orderRepository.ModifyPurchaseOrder(
-                poId,
-                poDate,
-                qty,
-                poValue,
-                tbdDate);
+            try
+            {
+                orderRepository.ModifyPurchaseOrder(
+                    poId, poDate, qty, poValue, tbdDate);
+
+                logger.LogInformation(
+                    "Purchase order {POId} modified successfully", poId);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(
+                    ex, "Failed to modify purchase order {POId}", poId);
+                throw;
+            }
         }
     }
 }

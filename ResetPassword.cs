@@ -1,4 +1,5 @@
 ﻿using Digital_Shop_Software.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Digital_Shop_Software
 {
@@ -21,7 +22,7 @@ namespace Digital_Shop_Software
         {
             string username = Username.Text;
 
-            UserService userService = new UserService();
+            UserService userService = Program.ServiceProvider.GetRequiredService<UserService>();
 
             string? securityQuestion = userService.GetSecurityQuestion(username);
 

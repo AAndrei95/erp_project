@@ -1,4 +1,5 @@
 ﻿using Digital_Shop_Software.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Digital_Shop_Software
 {
@@ -7,7 +8,7 @@ namespace Digital_Shop_Software
         // Method that load suppliers in the data grid
         public void LoadSuppliers()
         {
-            SupplierService supplierService = new SupplierService();
+            SupplierService supplierService = Program.ServiceProvider.GetRequiredService<SupplierService>();
 
             List<Dictionary<string, object>> suppliers = supplierService.GetSuppliers();
 
@@ -28,7 +29,7 @@ namespace Digital_Shop_Software
         // Method that adds supplier to data grid and database
         public void AddSuppliers()
         {
-            SupplierService supplierService = new SupplierService();
+            SupplierService supplierService = Program.ServiceProvider.GetRequiredService<SupplierService>();
 
             supplierService.AddSupplier(
                 AddSupplier.addSupplier.s_name.Text,
@@ -69,7 +70,7 @@ namespace Digital_Shop_Software
         // Method that removes suppliers from the gridview and database
         public void RemoveSupplier()
         {
-            SupplierService supplierService = new SupplierService();
+            SupplierService supplierService = Program.ServiceProvider.GetRequiredService<SupplierService>();
 
             if (Suppliers.suppliers.SupplierDataGrid.SelectedRows.Count > 0)
             {
@@ -97,7 +98,7 @@ namespace Digital_Shop_Software
         // Method that modifies gridview and database supplier table
         public void ModifySupplier()
         {
-            SupplierService supplierService = new SupplierService();
+            SupplierService supplierService = Program.ServiceProvider.GetRequiredService<SupplierService>();
 
             Suppliers.suppliers.SupplierDataGrid.EndEdit();
                 

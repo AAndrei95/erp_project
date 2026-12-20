@@ -1,4 +1,5 @@
 ﻿using Digital_Shop_Software.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Digital_Shop_Software
 {
@@ -6,7 +7,7 @@ namespace Digital_Shop_Software
     {
         public void LoadClientOrders()
         {
-            OrderService orderService = new OrderService();
+            OrderService orderService = Program.ServiceProvider.GetRequiredService<OrderService>();
 
             List<Dictionary<string, object>> orders = orderService.GetClientOrders();
 
@@ -28,7 +29,7 @@ namespace Digital_Shop_Software
 
         public void LoadPurchaseOrders()
         {
-            OrderService orderService = new OrderService();
+            OrderService orderService = Program.ServiceProvider.GetRequiredService<OrderService>();
 
             List<Dictionary<string, object>> orders = orderService.GetPurchaseOrders();
 
@@ -51,7 +52,7 @@ namespace Digital_Shop_Software
 
         public void AddCustomerOrder()
         {
-            OrderService orderService = new OrderService();
+            OrderService orderService = Program.ServiceProvider.GetRequiredService<OrderService>();
 
             int orderQty = Convert.ToInt32(AddClientOrder.addClientOrder.qty.Text);
             int clientId = Convert.ToInt32(AddClientOrder.addClientOrder.clientid.Text);
@@ -86,7 +87,7 @@ namespace Digital_Shop_Software
 
         public void RemoveCustomerOrder()
         {
-            OrderService orderService = new OrderService();
+            OrderService orderService = Program.ServiceProvider.GetRequiredService<OrderService>();
 
             // If minimum a row is selected
             if (Orders.orders.ClientOrderDataGrid.SelectedRows.Count > 0)
@@ -119,7 +120,7 @@ namespace Digital_Shop_Software
 
         public void ModifyCustomerOrder()
         {
-            OrderService orderService = new OrderService();
+            OrderService orderService = Program.ServiceProvider.GetRequiredService<OrderService>();
 
             DialogResult dg_res = MessageBox.Show(
                 "Please be aware that if you modify a cell in this table the product stock won't change as well as the value of the order." +
@@ -157,7 +158,7 @@ namespace Digital_Shop_Software
 
         public void AddPurchaseOrders()
         {
-            OrderService orderService = new OrderService();
+            OrderService orderService = Program.ServiceProvider.GetRequiredService<OrderService>();
 
             int poNumber = GetPONumber();
             int poDate = Convert.ToInt32(AddPurchaseOrder.addPurchaseOrder.po_date.Value.ToShortDateString().Replace("/", ""));
@@ -204,14 +205,14 @@ namespace Digital_Shop_Software
 
         public int GetPONumber()
         {
-            OrderService orderService = new OrderService();
+            OrderService orderService = Program.ServiceProvider.GetRequiredService<OrderService>();
 
             return orderService.GetNextPONumber();
         }
 
         public void RemovePurchaseOrder()
         {
-            OrderService orderService = new OrderService();
+            OrderService orderService = Program.ServiceProvider.GetRequiredService<OrderService>();
 
             // If minimum a row is selected
             if (Orders.orders.PurchaseOrdersDataGrid.SelectedRows.Count > 0)
@@ -244,7 +245,7 @@ namespace Digital_Shop_Software
 
         public void ModifyPurchaseOrder()
         {
-            OrderService orderService = new OrderService();
+            OrderService orderService = Program.ServiceProvider.GetRequiredService<OrderService>();
 
             DialogResult dg_res = MessageBox.Show(
                 "Please be aware that if you modify a cell in this table the product stock won't change as well as the value of the order." +

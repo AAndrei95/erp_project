@@ -1,4 +1,5 @@
 ﻿using Digital_Shop_Software.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Digital_Shop_Software
 {
@@ -8,7 +9,7 @@ namespace Digital_Shop_Software
         int dob;
         public void CheckCredentials(string username, string password)
         {
-            UserService userService = new UserService();
+            UserService userService = Program.ServiceProvider.GetRequiredService<UserService>();
 
             var user = userService.GetUserByUsername(username);
 
@@ -42,7 +43,7 @@ namespace Digital_Shop_Software
         // Reset password method
         public void ResetPassUsername(string username, string sq_answer, string new_pass, string new_pass_conf)
         {
-            UserService userService = new UserService();
+            UserService userService = Program.ServiceProvider.GetRequiredService<UserService>();
 
             string? db_sq_answer = userService.GetSecurityQuestionAnswer(username);
             
@@ -95,7 +96,7 @@ namespace Digital_Shop_Software
             {
                 string passwordHash = PasswordHasher.HashPassword(new_pass);
 
-                UserService userService = new UserService();
+                UserService userService = Program.ServiceProvider.GetRequiredService<UserService>();
                 userService.UpdatePassword(username, passwordHash);
 
                 MessageBox.Show("Your password has been changed!");
@@ -113,7 +114,7 @@ namespace Digital_Shop_Software
 
         public string GetPosition(string username)
         {
-            UserService userService = new UserService();
+            UserService userService = Program.ServiceProvider.GetRequiredService<UserService>();
 
             string position = userService.GetPosition(username) ?? "";
             
@@ -125,7 +126,7 @@ namespace Digital_Shop_Software
         // Method that loads users in the grid view
         public void LoadUsers(string position)
         {
-            UserService userService = new UserService();
+            UserService userService = Program.ServiceProvider.GetRequiredService<UserService>();
 
             List<Dictionary<string, object>> users = userService.GetUsers();
 
@@ -188,7 +189,7 @@ namespace Digital_Shop_Software
         {
             string hashedPassword = PasswordHasher.HashPassword(AddUser.addUser.pass.Text);
 
-            UserService userService = new UserService();
+            UserService userService = Program.ServiceProvider.GetRequiredService<UserService>();
 
             userService.AddUser(
                 AddUser.addUser.pos.Text,
@@ -248,7 +249,7 @@ namespace Digital_Shop_Software
         // Method that removes users from database and gridview
         public void RemoveUser()
         {
-            UserService userService = new UserService();
+            UserService userService = Program.ServiceProvider.GetRequiredService<UserService>();
 
             if (Users.users.UsersDataGrid.SelectedRows.Count > 0)
             {
@@ -277,7 +278,7 @@ namespace Digital_Shop_Software
         // Method that allows modifying users gridview and database
         public void ModifyUser()
         {
-            UserService userService = new UserService();
+            UserService userService = Program.ServiceProvider.GetRequiredService<UserService>();
 
             Users.users.UsersDataGrid.EndEdit();
             
