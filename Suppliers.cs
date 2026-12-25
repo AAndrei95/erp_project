@@ -2,11 +2,12 @@
 {
     public partial class Suppliers : Form
     {
-        public static Suppliers suppliers;
+        public static Suppliers suppliers = null!;
+
         public Suppliers()
         {
-            suppliers = this;
             InitializeComponent();
+            suppliers = this;
         }
 
         private void CloseButton_Click(object sender, EventArgs e)

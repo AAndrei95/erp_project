@@ -2,12 +2,12 @@
 {
     public partial class Orders : Form
     {
-        public static Orders orders;
+        public static Orders orders = null!;
         Order order = new Order();
         public Orders()
         {
-            orders = this;
             InitializeComponent();
+            orders = this;
         }
         private void CloseButton_Click(object sender, EventArgs e)
         {

@@ -3,14 +3,14 @@
     public partial class MainMenu : Form
     {
         // Creating objects and instance
-        public static MainMenu menu;
+        public static MainMenu menu = null!;
         // Variables
         bool so_button = false;
         bool ex_button = false;
         public MainMenu()
         {
-            menu = this;
             InitializeComponent();
+            menu = this;
         }
         // Form loading - display username of the connected user
         private void MainMenu_Load(object sender, EventArgs e)

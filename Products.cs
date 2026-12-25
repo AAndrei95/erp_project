@@ -124,7 +124,7 @@ namespace Digital_Shop_Software
             {
                 sp_price = Convert.ToDecimal(AddStock.addStock.sup_price.Text);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 MessageBox.Show("Invalid input on Supplier Price field!");
                 AddStock.addStock.sup_price.Clear();
@@ -134,7 +134,7 @@ namespace Digital_Shop_Software
             {
                 s_price = Convert.ToDecimal(AddStock.addStock.sale_price.Text);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 MessageBox.Show("Invalid input on Sale Price field!");
                 AddStock.addStock.sale_price.Clear();
@@ -144,7 +144,7 @@ namespace Digital_Shop_Software
             {
                 qty = Convert.ToInt32(AddStock.addStock.qty.Text);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 MessageBox.Show("Invalid input on Quantity field!");
                 AddStock.addStock.qty.Clear();
@@ -154,7 +154,7 @@ namespace Digital_Shop_Software
             {
                 onOrder = Convert.ToInt32(AddStock.addStock.onOrder.Text);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 MessageBox.Show("Invalid input on On Order field!");
                 error = 1;
@@ -163,7 +163,7 @@ namespace Digital_Shop_Software
             {
                 onOrderOty = Convert.ToInt32(AddStock.addStock.onOrderQty.Text);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 MessageBox.Show("Invalid input on On Order Quantity field!");
                 AddStock.addStock.onOrderQty.Clear();
@@ -175,7 +175,7 @@ namespace Digital_Shop_Software
                 date = date.Replace("/", "");
                 del_date = Convert.ToInt32(date);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 MessageBox.Show("Invalid input on Delivery date field!");
                 error = 1;

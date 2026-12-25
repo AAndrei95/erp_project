@@ -3,12 +3,12 @@ namespace Digital_Shop_Software
     public partial class Login : Form
     {
         // Creating objects and instance
-        public static Login login;
+        public static Login login = null!;
         User user = new User();
         public Login()
         {
-            login = this;
             InitializeComponent();
+            login = this;
         }
 
         // Read user input and check validate it

@@ -2,12 +2,12 @@
 {
     public partial class Users : Form
     {
-        public static Users users;
+        public static Users users = null!;
         User user = new User();
         public Users()
         {
-            users = this;
             InitializeComponent();
+            users = this;
         }
 
         private void CloseButton_Click(object sender, EventArgs e)

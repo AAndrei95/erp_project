@@ -2,11 +2,12 @@
 {
     public partial class AddSupplier : Form
     {
-        public static AddSupplier addSupplier;
+        public static AddSupplier addSupplier = null!;
+
         public AddSupplier()
         {
-            addSupplier = this;
             InitializeComponent();
+            addSupplier = this;
         }
 
         private void addValues_Click(object sender, EventArgs e)

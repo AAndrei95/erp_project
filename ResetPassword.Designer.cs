@@ -37,7 +37,7 @@
             Pass_conf_txt = new Label();
             label3 = new Label();
             Instruction_txt = new TextBox();
-            CancelButton = new Button();
+            btnCancel = new Button();
             ResetPassButton = new Button();
             Hint = new Label();
             Username_txt = new Label();
@@ -146,19 +146,19 @@
             // 
             // CancelButton
             // 
-            CancelButton.BackColor = Color.FromArgb(255, 201, 134);
-            CancelButton.FlatAppearance.BorderColor = Color.Red;
-            CancelButton.FlatAppearance.MouseOverBackColor = Color.Red;
-            CancelButton.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
-            CancelButton.ForeColor = Color.FromArgb(0, 70, 60);
-            CancelButton.ImeMode = ImeMode.NoControl;
-            CancelButton.Location = new Point(335, 315);
-            CancelButton.Name = "CancelButton";
-            CancelButton.Size = new Size(112, 34);
-            CancelButton.TabIndex = 9;
-            CancelButton.Text = "Cancel";
-            CancelButton.UseVisualStyleBackColor = false;
-            CancelButton.Click += CancelButton_Click;
+            btnCancel.BackColor = Color.FromArgb(255, 201, 134);
+            btnCancel.FlatAppearance.BorderColor = Color.Red;
+            btnCancel.FlatAppearance.MouseOverBackColor = Color.Red;
+            btnCancel.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
+            btnCancel.ForeColor = Color.FromArgb(0, 70, 60);
+            btnCancel.ImeMode = ImeMode.NoControl;
+            btnCancel.Location = new Point(335, 315);
+            btnCancel.Name = "CancelButton";
+            btnCancel.Size = new Size(112, 34);
+            btnCancel.TabIndex = 9;
+            btnCancel.Text = "Cancel";
+            btnCancel.UseVisualStyleBackColor = false;
+            btnCancel.Click += CancelButton_Click;
             // 
             // ResetPassButton
             // 
@@ -221,7 +221,7 @@
             Controls.Add(Username);
             Controls.Add(Hint);
             Controls.Add(ResetPassButton);
-            Controls.Add(CancelButton);
+            Controls.Add(btnCancel);
             Controls.Add(Instruction_txt);
             Controls.Add(label3);
             Controls.Add(Pass_conf_txt);
@@ -249,7 +249,7 @@
         private Label Pass_conf_txt;
         private Label label3;
         private TextBox Instruction_txt;
-        private Button CancelButton;
+        private Button btnCancel;
         private Button ResetPassButton;
         private Label Hint;
         private Label Username_txt;

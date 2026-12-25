@@ -3,11 +3,11 @@
     public partial class Customers : Form
     {
         User user = new User();
-        public static Customers customers;
+        public static Customers customers = null!;
         public Customers()
         {
-            customers = this;
             InitializeComponent();
+            customers = this;
         }
         private void CloseButton_Click(object sender, EventArgs e)
         {

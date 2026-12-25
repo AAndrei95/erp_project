@@ -29,23 +29,23 @@ namespace Digital_Shop_Software
         }
 
         // Method that adds customers in the database and refreshes datagrid
-        public void AddCustomers()
+        public void AddCustomers(AddCustomer form)
         {
             CustomerService customerService = Program.ServiceProvider.GetRequiredService<CustomerService>();
 
-            int registered = Convert.ToInt32(AddCustomer.addCustomer.reg.Text);
+            int registered = Convert.ToInt32(form.reg.Text);
             int orderDate = order_date;
             int lastOrder = order_date;
 
-            if (AddCustomer.addCustomer.checkBox1.Checked)
+            if (form.checkBox1.Checked)
             {
-                orderDate = ConvertToDate();
+                orderDate = ConvertToDate(form);
                 lastOrder = order_date;
             }
                 
             customerService.AddCustomer(
-                AddCustomer.addCustomer.email.Text,
-                AddCustomer.addCustomer.ph_num.Text,
+                form.email.Text,
+                form.ph_num.Text,
                 registered,
                 orderDate,
                 lastOrder,
@@ -59,7 +59,7 @@ namespace Digital_Shop_Software
                 LoadCustomers();
             }
 
-            AddCustomer.addCustomer.Close();
+            form.Close();
 
             if (AddClientOrder.addClientOrder != null &&
                 AddClientOrder.addClientOrder.new_client == true)
@@ -76,32 +76,32 @@ namespace Digital_Shop_Software
 
                 if (AddClientOrder.addClientOrder.clientid.Items.Count > 0)
                 {
-                    AddClientOrder.addClientOrder.clientid.Text = AddClientOrder.addClientOrder.clientid.Items[0].ToString();
+                    AddClientOrder.addClientOrder.clientid.SelectedIndex = 0;
                 }
             }
         }
 
         // Method that converts date string into integer
-        public int ConvertToDate()
+        public int ConvertToDate(AddCustomer form)
         {
-            string date = AddCustomer.addCustomer.orderDate.Value.ToShortDateString();
+            string date = form.orderDate.Value.ToShortDateString();
             date = date.Replace("/", "");
             order_date = Convert.ToInt32(date);
             return order_date;
         }
 
         // Method that checks if the mandatory fields are filled
-        public void CheckAddCustomer()
+        public void CheckAddCustomer(AddCustomer form)
         {
-            if (string.IsNullOrEmpty(AddCustomer.addCustomer.email.Text))
+            if (string.IsNullOrEmpty(form.email.Text))
             {
                 MessageBox.Show("Please fill in all the fields marked with *");
             }
-            else if (string.IsNullOrEmpty(AddCustomer.addCustomer.reg.Text))
+            else if (string.IsNullOrEmpty(form.reg.Text))
             {
                 MessageBox.Show("Please fill in all the fields marked with *");
             }
-            else { AddCustomers(); }
+            else { AddCustomers(form); }
         }
 
         // Methods that removes rows from the datagrid along with rows from the database

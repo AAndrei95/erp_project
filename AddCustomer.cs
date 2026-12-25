@@ -2,10 +2,8 @@
 {
     public partial class AddCustomer : Form
     {
-        public static AddCustomer addCustomer;
         public AddCustomer()
         {
-            addCustomer = this;
             InitializeComponent();
         }
 
@@ -30,7 +28,7 @@
         private void addValues_Click(object sender, EventArgs e)
         {
             Customer customer = new Customer();
-            customer.CheckAddCustomer();
+            customer.CheckAddCustomer(this);
         }
 
         private void CloseButton_Click(object sender, EventArgs e)
@@ -42,7 +40,7 @@
         {
             reg.Items.Add(0);
             reg.Items.Add(1);
-            reg.Text = reg.Items[0].ToString();
+            reg.SelectedIndex = 0;
         }
     }
 }

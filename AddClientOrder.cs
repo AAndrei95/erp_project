@@ -5,15 +5,15 @@ namespace Digital_Shop_Software
 {
     public partial class AddClientOrder : Form
     {
-        string sale_price;
+        string sale_price = string.Empty;
         public int sold_qty;
-        public static AddClientOrder addClientOrder;
+        public static AddClientOrder addClientOrder = null!;
         public bool new_client = false;
 
         public AddClientOrder()
         {
-            addClientOrder = this;
             InitializeComponent();
+            addClientOrder = this;
         }
 
         private void AddClientOrder_Load(object sender, EventArgs e)
@@ -35,7 +35,10 @@ namespace Digital_Shop_Software
             }
 
             // Setting a default value for combobox
-            clientid.Text = clientid.Items[0].ToString();
+            if (clientid.Items.Count > 0)
+            {
+                clientid.SelectedIndex = 0;
+            }
         }
 
         private void addValues_Click(object sender, EventArgs e)
@@ -54,10 +57,8 @@ namespace Digital_Shop_Software
             if (checkBox1.Checked)
             {
                 new_client = true;
-                Customer customer = new Customer();
                 AddCustomer addCustomer = new AddCustomer();
                 addCustomer.Show();
-                customer.CheckAddCustomer();
             }
         }
 
@@ -79,7 +80,7 @@ namespace Digital_Shop_Software
             category.Text = product["Category"].ToString();
             s_qty.Text = product["Qty"].ToString();
             o_val.Text = product["SalePrice"].ToString();
-            sale_price = product["SalePrice"].ToString();
+            sale_price = Convert.ToString(product["SalePrice"]) ?? string.Empty;
         }
 
         private void qty_TextChanged(object sender, EventArgs e)
@@ -101,7 +102,7 @@ namespace Digital_Shop_Software
                     updateTotalValue(price * sale_qty);
                     sold_qty = Convert.ToInt32(s_qty.Text) - Convert.ToInt32(qty.Text);
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     qty.Clear();
                     MessageBox.Show("The quantity must be a number!");
@@ -111,16 +112,8 @@ namespace Digital_Shop_Software
                 && p_code.Text.Length > 0 &&
                 Convert.ToInt32(qty.Text) > Convert.ToInt32(s_qty.Text))
             {
-                try
-                {
-                    MessageBox.Show("There are not enough products in stock!");
-                    qty.Clear();
-                }
-                catch (Exception ex)
-                {
-                    qty.Clear();
-                    MessageBox.Show("The quantity must be a number!");
-                }
+                MessageBox.Show("There are not enough products in stock!");
+                qty.Clear();
             }
             else if (qty.Text.Length > 0 && p_code.Text.Length == 0)
             {

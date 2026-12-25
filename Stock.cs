@@ -2,11 +2,11 @@
 {
     public partial class Stock : Form
     {
-        public static Stock stock;
+        public static Stock stock = null!;
         public Stock()
         {
-            stock = this;
             InitializeComponent();
+            stock = this;
         }
 
         private void Stock_Load(object sender, EventArgs e)

@@ -2,11 +2,11 @@
 {
     public partial class AddUser : Form
     {
-        public static AddUser addUser;
+        public static AddUser addUser = null!;
         public AddUser()
         {
-            addUser = this;
             InitializeComponent();
+            addUser = this;
         }
 
         private void AddUser_Load(object sender, EventArgs e)
@@ -20,7 +20,7 @@
             addItem("What was the name of your elementary school?");
             addItem("What was the make of your first car?");
             addItem("What was your favorite food as a child?");
-            sq.Text = sq.Items[0].ToString();
+            sq.SelectedIndex = 0;
             // Setting minimun date of birth to 18 years
             dOb.MaxDate = DateTime.Now.AddYears(-18);
         }

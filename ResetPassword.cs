@@ -6,15 +6,15 @@ namespace Digital_Shop_Software
     public partial class ResetPassword : Form
     {
         // Creating objects and instance
-        public static ResetPassword r_pass;
+        public static ResetPassword r_pass = null!;
         User user = new User();
         ToolTip toolTip = new ToolTip();
         // Variables 
         bool rb_button = false;
         public ResetPassword()
         {
-            r_pass = this;
             InitializeComponent();
+            r_pass = this;
         }
 
         // Showing hint upon mouse hover whee username is inserted

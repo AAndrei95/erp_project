@@ -2,11 +2,11 @@
 {
     public partial class Reports : Form
     {
-        public static Reports reports;
+        public static Reports reports = null!;
         public Reports()
         {
-            reports = this;
             InitializeComponent();
+            reports = this;
         }
 
         private void CloseButton_Click(object sender, EventArgs e)

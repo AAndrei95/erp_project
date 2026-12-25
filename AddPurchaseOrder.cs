@@ -6,12 +6,12 @@ namespace Digital_Shop_Software
     public partial class AddPurchaseOrder : Form
     {
         public int new_stock;
-        public string supplier_price;
-        public static AddPurchaseOrder addPurchaseOrder;
+        public string supplier_price = string.Empty;
+        public static AddPurchaseOrder addPurchaseOrder = null!;
         public AddPurchaseOrder()
         {
-            addPurchaseOrder = this;
             InitializeComponent();
+            addPurchaseOrder = this;
         }
 
         private void AddPurchaseOrder_Load(object sender, EventArgs e)
@@ -57,7 +57,7 @@ namespace Digital_Shop_Software
             category.Text = product["Category"].ToString();
             s_qty.Text = product["Qty"].ToString();
             o_val.Text = product["SupplierPrice"].ToString();
-            supplier_price = product["SupplierPrice"].ToString();
+            supplier_price = Convert.ToString(product["SupplierPrice"]) ?? string.Empty;
         }
 
         private void qty_TextChanged(object sender, EventArgs e)
@@ -77,7 +77,7 @@ namespace Digital_Shop_Software
                     updateTotalValue(price * buy_qty);
                     new_stock = Convert.ToInt32(s_qty.Text) + Convert.ToInt32(qty.Text);
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     qty.Clear();
                     MessageBox.Show("The quantity must be a number!");

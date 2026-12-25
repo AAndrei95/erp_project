@@ -5,11 +5,11 @@ namespace Digital_Shop_Software
 {
     public partial class AddStock : Form
     {
-        public static AddStock addStock;
+        public static AddStock addStock = null!;
         public AddStock()
         {
-            addStock = this;
             InitializeComponent();
+            addStock = this;
         }
         private void AddStock_Load(object sender, EventArgs e)
         {
@@ -27,8 +27,12 @@ namespace Digital_Shop_Software
             onOrder.Items.Add(1);
 
             // Setting a default value for both comboboxes
-            sup_name.Text = sup_name.Items[0].ToString();
-            onOrder.Text = onOrder.Items[0].ToString();
+            if (sup_name.Items.Count > 0)
+            {
+                sup_name.SelectedIndex = 0;
+            }
+
+            onOrder.SelectedIndex = 0;
         }
 
         private void addValues_Click(object sender, EventArgs e)
