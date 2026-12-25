@@ -2,6 +2,7 @@ using Digital_Shop_Software.Data.Repositories;
 using Digital_Shop_Software.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
+using Digital_Shop_Software.Data;
 
 namespace Digital_Shop_Software
 {
@@ -71,6 +72,8 @@ namespace Digital_Shop_Software
             try
             {
                 Log.Information("Application starting");
+
+                Database.InitializeIndexes();
 
                 ApplicationConfiguration.Initialize();
 

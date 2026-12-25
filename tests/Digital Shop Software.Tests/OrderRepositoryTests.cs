@@ -1,5 +1,6 @@
 using Digital_Shop_Software.Data.Repositories;
 using Xunit;
+using System.Data.SQLite;
 
 namespace Digital_Shop_Software.Tests
 {
@@ -1035,7 +1036,7 @@ namespace Digital_Shop_Software.Tests
                     clientId = Convert.ToInt32(idCommand.ExecuteScalar());
                 }
 
-                Assert.Throws<InvalidOperationException>(() =>
+                Assert.Throws<SQLiteException>(() =>
                     orderRepository.CreateCustomerOrder(
                         5, clientId, 9999, 75.00m, 20261220, 15));
 
@@ -1141,7 +1142,7 @@ namespace Digital_Shop_Software.Tests
             {
                 OrderRepository orderRepository = new OrderRepository();
 
-                Assert.Throws<InvalidOperationException>(() =>
+                Assert.Throws<SQLiteException>(() =>
                     orderRepository.CreatePurchaseOrder(
                         1001,
                         20261220,
@@ -1162,6 +1163,32 @@ namespace Digital_Shop_Software.Tests
                     connection);
 
                 Assert.Equal(0, Convert.ToInt32(command.ExecuteScalar()));
+            }
+            finally
+            {
+                TestDatabase.Cleanup();
+            }
+        }
+
+        [Fact]
+        public void CreatePurchaseOrder_ShouldRejectNonExistentProduct()
+        {
+            TestDatabase.Initialize();
+
+            try
+            {
+                using var connection =
+                    Digital_Shop_Software.Data.Database.CreateConnection();
+
+                connection.Open();
+
+                using var command = new SQLiteCommand(
+                    @"INSERT INTO ""Purchase Orders""
+                    (PONumber, PODate, Qty, POValue, fk_ProductId, TBDDate)
+                    VALUES (1001, 20261225, 5, 50.00, 999999, 20261230);",
+                    connection);
+
+                Assert.Throws<SQLiteException>(() => command.ExecuteNonQuery());
             }
             finally
             {

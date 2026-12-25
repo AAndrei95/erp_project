@@ -49,7 +49,9 @@ namespace Digital_Shop_Software.Tests
                     Registered INTEGER,
                     OrderDate INTEGER,
                     LastOrder INTEGER,
-                    UserId INTEGER
+                    UserId INTEGER,
+                    FOREIGN KEY (UserId) REFERENCES Users(UserId)
+                        ON UPDATE CASCADE ON DELETE NO ACTION
                 );
                 """,
                 connection);
@@ -85,7 +87,10 @@ namespace Digital_Shop_Software.Tests
                     OnOrderQty INTEGER,
                     DeliveryDate INTEGER,
                     fk_SupplierId INTEGER,
-                    fk_UserId INTEGER
+                    fk_UserId INTEGER,
+                    FOREIGN KEY (fk_SupplierId) REFERENCES Supplier(SupplierId),
+                    FOREIGN KEY (fk_UserId) REFERENCES Users(UserId)
+                        ON UPDATE CASCADE ON DELETE NO ACTION
                 );
                 """,
                 connection);
@@ -99,7 +104,9 @@ namespace Digital_Shop_Software.Tests
                     fk_ClientId INTEGER,
                     fk_ProductId INTEGER,
                     OrderQty INTEGER,
-                    Value NUMERIC
+                    Value NUMERIC,
+                    FOREIGN KEY (fk_ClientId) REFERENCES Client(ClientId),
+                    FOREIGN KEY (fk_ProductId) REFERENCES Product(ProductId)
                 );
                 """,
                 connection);
@@ -115,12 +122,16 @@ namespace Digital_Shop_Software.Tests
                     Qty INTEGER,
                     POValue NUMERIC,
                     fk_ProductId INTEGER,
-                    TBDDate INTEGER
+                    TBDDate INTEGER,
+                    FOREIGN KEY (fk_ProductId) REFERENCES Product(ProductId)
+                    ON DELETE NO ACTION ON UPDATE CASCADE
                 );
                 """,
                 connection);
 
             purchaseOrdersCommand.ExecuteNonQuery();
+
+            Database.InitializeIndexes();
         }
 
         public static void Cleanup()
