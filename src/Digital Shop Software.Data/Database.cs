@@ -79,28 +79,73 @@ namespace Digital_Shop_Software.Data
             return new SQLiteConnection(builder.ToString());
         }
 
-        public static void InitializeIndexes()
+        public static void InitializeDatabase()
         {
             using SQLiteConnection connection = CreateConnection();
             connection.Open();
 
-            string[] indexCommands =
-            {
-                "CREATE INDEX IF NOT EXISTS idx_users_username ON Users(Username);",
-                "CREATE INDEX IF NOT EXISTS idx_client_userid ON Client(UserId);",
-                "CREATE INDEX IF NOT EXISTS idx_product_supplierid ON Product(fk_SupplierId);",
-                "CREATE INDEX IF NOT EXISTS idx_product_userid ON Product(fk_UserId);",
-                "CREATE INDEX IF NOT EXISTS idx_client_orders_clientid ON \"Client Orders\"(fk_ClientId);",
-                "CREATE INDEX IF NOT EXISTS idx_client_orders_productid ON \"Client Orders\"(fk_ProductId);",
-                "CREATE INDEX IF NOT EXISTS idx_purchase_orders_productid ON \"Purchase Orders\"(fk_ProductId);",
-                "CREATE INDEX IF NOT EXISTS idx_purchase_orders_ponumber ON \"Purchase Orders\"(PONumber);",
-                "CREATE INDEX IF NOT EXISTS idx_supplier_name ON Supplier(SupplierName);"
-            };
+            int currentVersion;
 
-            foreach (string sql in indexCommands)
+            using (SQLiteCommand command =
+                new SQLiteCommand("PRAGMA user_version;", connection))
             {
-                using SQLiteCommand command = new SQLiteCommand(sql, connection);
-                command.ExecuteNonQuery();
+                currentVersion = Convert.ToInt32(command.ExecuteScalar());
+            }
+
+            const int latestVersion = 1;
+
+            if (currentVersion > latestVersion)
+            {
+                throw new InvalidOperationException(
+                    $"Database version {currentVersion} is newer than the " +
+                    $"supported version {latestVersion}.");
+            }
+
+            if (currentVersion == latestVersion)
+            {
+                return;
+            }
+
+            using SQLiteTransaction transaction = connection.BeginTransaction();
+
+            try
+            {
+                // Migration 1: Create database indexes.
+                if (currentVersion < 1)
+                {
+                    string[] indexCommands =
+                    {
+                        "CREATE INDEX IF NOT EXISTS idx_users_username ON Users(Username);",
+                        "CREATE INDEX IF NOT EXISTS idx_client_userid ON Client(UserId);",
+                        "CREATE INDEX IF NOT EXISTS idx_product_supplierid ON Product(fk_SupplierId);",
+                        "CREATE INDEX IF NOT EXISTS idx_product_userid ON Product(fk_UserId);",
+                        "CREATE INDEX IF NOT EXISTS idx_client_orders_clientid ON \"Client Orders\"(fk_ClientId);",
+                        "CREATE INDEX IF NOT EXISTS idx_client_orders_productid ON \"Client Orders\"(fk_ProductId);",
+                        "CREATE INDEX IF NOT EXISTS idx_purchase_orders_productid ON \"Purchase Orders\"(fk_ProductId);",
+                        "CREATE INDEX IF NOT EXISTS idx_purchase_orders_ponumber ON \"Purchase Orders\"(PONumber);",
+                        "CREATE INDEX IF NOT EXISTS idx_supplier_name ON Supplier(SupplierName);"
+                    };
+
+                    foreach (string sql in indexCommands)
+                    {
+                        using SQLiteCommand command =
+                            new SQLiteCommand(sql, connection, transaction);
+
+                        command.ExecuteNonQuery();
+                    }
+
+                    using SQLiteCommand versionCommand =
+                        new SQLiteCommand("PRAGMA user_version = 1;", connection, transaction);
+
+                    versionCommand.ExecuteNonQuery();
+                }
+
+                transaction.Commit();
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
             }
         }
     }

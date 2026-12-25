@@ -73,7 +73,7 @@ namespace Digital_Shop_Software
             {
                 Log.Information("Application starting");
 
-                Database.InitializeIndexes();
+                Database.InitializeDatabase();
 
                 ApplicationConfiguration.Initialize();
 

@@ -131,7 +131,7 @@ namespace Digital_Shop_Software.Tests
 
             purchaseOrdersCommand.ExecuteNonQuery();
 
-            Database.InitializeIndexes();
+            Database.InitializeDatabase();
         }
 
         public static void Cleanup()
